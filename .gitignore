@@ -1,0 +1,22 @@
+# Python
+venv/
+__pycache__/
+*.pyc
+.env
+alembic/
+
+# Flutter
+.dart_tool/
+.flutter-plugins
+.flutter-plugins-dependencies
+.packages
+build/
+ios/Runner.xcworkspace
+ios/Pods/
+
+# Docker
+*.log
+.coverage
+
+# VS Code
+.vscode/
