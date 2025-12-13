@@ -1,12 +1,17 @@
+# backend/Dockerfile
 FROM python:3.11-slim
 
 WORKDIR /app
 
+# Copy from backend/ folder (since context = project root)
 COPY backend/requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
 
+# Copy backend/app → into container's /app
 COPY backend/app ./app
-COPY backend/.env.example ../.env
+
+# Copy .env from project root
+COPY .env .
 
 ENV PYTHONUNBUFFERED=1
 
