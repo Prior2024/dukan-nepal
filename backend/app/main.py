@@ -5,16 +5,30 @@ from slowapi.util import get_remote_address
 from slowapi.errors import RateLimitExceeded
 from loguru import logger
 import time
+import sys
+from sqlmodel import SQLModel, Session
 from .core.config import settings
+from .core.database import engine
 
-# Rate limiter
-limiter = Limiter(key_func=get_remote_address)
+# ✅ Import models AFTER core modules (to avoid circular import)
+from .models.user import User
 
+# ✅ Define app FIRST
 app = FastAPI(
     title="Dukan Nepal API",
     description="Secure, Nepal-compliant delivery platform",
     version="0.1.0"
 )
+
+# ✅ Startup: create tables
+@app.on_event("startup")
+def on_startup():
+    SQLModel.metadata.create_all(engine)
+
+# Rate limiter
+limiter = Limiter(key_func=get_remote_address)
+app.state.limiter = limiter
+app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
 
 # CORS
 app.add_middleware(
@@ -25,9 +39,10 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-# Rate limiting
-app.state.limiter = limiter
-app.add_exception_handler(RateLimitExceeded, _rate_limit_exceeded_handler)
+# Logging setup
+logger.remove()
+logger.add("logs/app.log", rotation="10 MB", retention="30 days", level="INFO")
+logger.add(sys.stderr, level="INFO")
 
 # Logging middleware
 @app.middleware("http")
@@ -51,3 +66,31 @@ async def health():
         "environment": settings.ENVIRONMENT,
         "timestamp": time.time()
     }
+
+# Test DB routes (temporary)
+@app.get("/test-db")
+def test_db():
+    with Session(engine) as session:
+        user = User(phone="9800000000", name="Test Get", is_merchant=False)
+        session.add(user)
+        session.commit()
+        session.refresh(user)
+    return {"msg": "User added via GET!", "id": user.id}
+
+@app.post("/create-user")
+def create_user():
+    with Session(engine) as session:
+        new_user = User(
+            phone="9801234567",
+            name="Test User",
+            is_merchant=False,
+            address="Pokhara",
+            latitude=28.2096,
+            longitude=83.9856,
+            is_active=True,
+            is_verified=True
+        )
+        session.add(new_user)
+        session.commit()
+        session.refresh(new_user)
+    return {"status": "User created!", "id": new_user.id}
