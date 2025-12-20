@@ -6,7 +6,7 @@ from slowapi.errors import RateLimitExceeded
 from loguru import logger
 import time
 import sys
-from sqlmodel import SQLModel, Session
+from sqlmodel import SQLModel, Session,select
 from .core.config import settings
 from .core.database import engine
 
@@ -71,6 +71,11 @@ async def health():
 @app.get("/test-db")
 def test_db():
     with Session(engine) as session:
+        # Check if user already exists
+        existing = session.exec(select(User).where(User.phone == "9800000000")).first()
+        if existing:
+            return {"msg": "User already exists!", "id": existing.id}
+        # Create new user
         user = User(phone="9800000000", name="Test Get", is_merchant=False)
         session.add(user)
         session.commit()
@@ -94,3 +99,20 @@ def create_user():
         session.commit()
         session.refresh(new_user)
     return {"status": "User created!", "id": new_user.id}
+
+@app.get("/users/", response_model=list[dict])
+def get_all_users():
+    with Session(engine) as session:
+        users = session.exec(select(User)).all()
+        return [
+            {
+                "id": user.id,
+                "phone": user.phone,
+                "name": user.name,
+                "is_merchant": user.is_merchant,
+                "address": user.address,
+                "is_active": user.is_active,
+                "is_verified": user.is_verified
+            }
+            for user in users
+        ]
