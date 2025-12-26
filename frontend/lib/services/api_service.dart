@@ -1,10 +1,16 @@
 import 'package:dio/dio.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:flutter/foundation.dart';
 
 class ApiService {
-  static const String baseUrl = 'http://localhost:8000'; // Change to your IP for mobile
+  static const String baseUrl = 'http://localhost:8000'; // Change to PC IP for mobile
 
-  final Dio _dio = Dio(BaseOptions(baseUrl: baseUrl));
+  final Dio _dio = Dio(BaseOptions(
+    baseUrl: baseUrl,
+    connectTimeout: const Duration(seconds: 10),
+    receiveTimeout: const Duration(seconds: 10),
+    // Dio defaults to application/json — perfect for our BaseModel backend
+  ));
 
   ApiService() {
     _dio.interceptors.add(InterceptorsWrapper(
@@ -16,23 +22,40 @@ class ApiService {
         }
         handler.next(options);
       },
+      onError: (DioException e, handler) {
+        debugPrint('Dio error: ${e.response?.statusCode} - ${e.response?.data}');
+        handler.next(e);
+      },
     ));
   }
 
-  Future<Response> register(Map<String, dynamic> data) {
-    return _dio.post('/register', data: data);
+  Future<Response> sendOtp(String phone, {String? email}) async {
+    return await _dio.post('/auth/send-otp', data: {
+      'phone': phone,
+      if (email != null && email.isNotEmpty) 'email': email,
+    });
   }
 
-  Future<Response> login(String phone) {
-    return _dio.post('/login', data: {'phone': phone});
+  Future<Response> verifyOtp(String phone, String otp) async {
+    return await _dio.post('/auth/verify-otp', data: {
+      'phone': phone,
+      'otp': otp,
+    });
   }
 
-  Future<Response> getUsers() {
-    return _dio.get('/users/');
+  Future<void> saveToken(String token) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString('token', token);
   }
 
-  Future<Response> getProfile() {
-    return _dio.get('/me');
+  Future<String?> getToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    return prefs.getString('token');
+  }
+
+  Future<void> clearToken() async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove('token');
   }
 }
 

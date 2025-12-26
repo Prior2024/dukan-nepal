@@ -1,5 +1,4 @@
 import 'package:flutter/material.dart';
-import '../theme.dart';
 import 'login_screen.dart';
 
 class RoleSelectionScreen extends StatelessWidget {
@@ -9,13 +8,13 @@ class RoleSelectionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: BoxDecoration(
+        decoration: const BoxDecoration(
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
             colors: [
-              const Color(0xFFE6E6FA), // Light lavender purple
-              const Color(0xFFF5F5FF), // Very light purple-white
+              Color(0xFFE6E6FA), // Light lavender purple
+              Color(0xFFF5F5FF), // Very light purple-white
             ],
             stops: [0.0, 1.0],
           ),

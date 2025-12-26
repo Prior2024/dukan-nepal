@@ -6,21 +6,24 @@ from slowapi.errors import RateLimitExceeded
 from loguru import logger
 import time
 import sys
-from sqlmodel import SQLModel, Session,select
+from sqlmodel import SQLModel
 from .core.config import settings
 from .core.database import engine
 
-# ✅ Import models AFTER core modules (to avoid circular import)
+# Import models
 from .models.user import User
 
-# ✅ Define app FIRST
+# Import routers
+from .api.auth import router as auth_router  # <-- This brings /auth/send-otp and /auth/verify-otp
+
+# Define app
 app = FastAPI(
     title="Dukan Nepal API",
     description="Secure, Nepal-compliant delivery platform",
     version="0.1.0"
 )
 
-# ✅ Startup: create tables
+# Startup: create tables
 @app.on_event("startup")
 def on_startup():
     SQLModel.metadata.create_all(engine)
@@ -53,7 +56,10 @@ async def log_requests(request: Request, call_next):
     logger.info(f"{request.client.host} - {request.method} {request.url.path} - {response.status_code} - {process_time:.2f}s")
     return response
 
-# Routes
+# Include routers (IMPORTANT: must be before individual routes if they overlap)
+app.include_router(auth_router)  # <-- Now correctly placed at app level
+
+# Root routes
 @app.get("/")
 @limiter.limit(f"{settings.RATE_LIMIT}/minute")
 async def root(request: Request):
@@ -70,12 +76,11 @@ async def health():
 # Test DB routes (temporary)
 @app.get("/test-db")
 def test_db():
+    from sqlmodel import Session, select
     with Session(engine) as session:
-        # Check if user already exists
         existing = session.exec(select(User).where(User.phone == "9800000000")).first()
         if existing:
             return {"msg": "User already exists!", "id": existing.id}
-        # Create new user
         user = User(phone="9800000000", name="Test Get", is_merchant=False)
         session.add(user)
         session.commit()
@@ -84,6 +89,7 @@ def test_db():
 
 @app.post("/create-user")
 def create_user():
+    from sqlmodel import Session
     with Session(engine) as session:
         new_user = User(
             phone="9801234567",
@@ -100,8 +106,9 @@ def create_user():
         session.refresh(new_user)
     return {"status": "User created!", "id": new_user.id}
 
-@app.get("/users/", response_model=list[dict])
+@app.get("/users/")
 def get_all_users():
+    from sqlmodel import Session, select
     with Session(engine) as session:
         users = session.exec(select(User)).all()
         return [
