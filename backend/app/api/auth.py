@@ -52,6 +52,16 @@ async def send_otp(request: SendOTPRequest, session: Session = Depends(get_sessi
             session.commit()
 
     test_otp = "123456"
+    
+    # Real Email Sending Logic
+    if email:
+        from ..core.mail import send_otp_email
+        # For production, generate a real random OTP here
+        # import random
+        # test_otp = str(random.randint(100000, 999999))
+        
+        # We still use 123456 as backup/test if email fails or for demo
+        await send_otp_email(email, test_otp)
 
     method = "email" if email else "sms"
     otp_store[phone] = {

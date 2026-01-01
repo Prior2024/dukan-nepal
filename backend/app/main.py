@@ -12,9 +12,14 @@ from .core.database import engine
 
 # Import models
 from .models.user import User
+from .models.product import Product
+from .models.order import Order, OrderItem
 
 # Import routers
-from .api.auth import router as auth_router  # <-- This brings /auth/send-otp and /auth/verify-otp
+from .api.auth import router as auth_router
+from .api.products import router as products_router
+from .api.orders import router as orders_router
+from .api.users import router as users_router
 
 # Define app
 app = FastAPI(
@@ -57,7 +62,10 @@ async def log_requests(request: Request, call_next):
     return response
 
 # Include routers (IMPORTANT: must be before individual routes if they overlap)
-app.include_router(auth_router)  # <-- Now correctly placed at app level
+app.include_router(auth_router)
+app.include_router(products_router)
+app.include_router(orders_router)
+app.include_router(users_router)
 
 # Root routes
 @app.get("/")

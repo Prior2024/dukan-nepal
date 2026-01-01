@@ -1,11 +1,11 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+import '../services/api_service.dart';
 import '../theme.dart';
-import '../services/api_service.dart';  // <-- Import apiService
-import 'home_dashboard.dart';          // <-- Import HomeDashboard
+import 'otp_screen.dart';
 
 class LoginScreen extends StatefulWidget {
   final bool isMerchant;
-
   const LoginScreen({super.key, required this.isMerchant});
 
   @override
@@ -14,239 +14,123 @@ class LoginScreen extends StatefulWidget {
 
 class _LoginScreenState extends State<LoginScreen> {
   final _phoneController = TextEditingController();
-  final _emailController = TextEditingController();
-  bool _isLoading = false;
-  bool _useEmail = false;
+  bool _loading = false;
 
   void _sendOTP() async {
-    final phone = _phoneController.text.trim();
-    final email = _useEmail ? _emailController.text.trim() : null;
-
-    if (phone.isEmpty || phone.length < 10) {
+    if (_phoneController.text.isEmpty || _phoneController.text.length < 10) {
       ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Valid phone number required')),
+        const SnackBar(content: Text('Please enter a valid phone number')),
       );
       return;
     }
 
-    if (_useEmail && (email == null || !email.contains('@'))) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Valid email required')),
-      );
-      return;
-    }
-
-    setState(() => _isLoading = true);
-
+    setState(() => _loading = true);
     try {
-      final response = await apiService.sendOtp(phone, email: email);
-      setState(() => _isLoading = false);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(
-          content: Text(response.data['msg']),
-          backgroundColor: widget.isMerchant ? const Color(0xFF7B1FA2) : const Color(0xFFAB47BC),
-        ),
-      );
-
-      Navigator.push(
-        context,
-        MaterialPageRoute(
-          builder: (_) => OTPScreen(
-            phone: phone,
-            email: email,
-            isMerchant: widget.isMerchant,
+      await apiService.sendOtp(_phoneController.text);
+      if (mounted) {
+        Navigator.push(
+          context,
+          MaterialPageRoute(
+            builder: (_) => OTPScreen(
+              phone: _phoneController.text,
+              isMerchant: widget.isMerchant,
+            ),
           ),
-        ),
-      );
+        );
+      }
     } catch (e) {
-      setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Error: $e')),
-      );
+      if (mounted) {
+        ScaffoldMessenger.of(context).showSnackBar(
+          SnackBar(content: Text('Error: $e')),
+        );
+      }
+    } finally {
+      if (mounted) setState(() => _loading = false);
     }
   }
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [Color(0xFFE6E6FA), Color(0xFFF5F5FF)],
-          ),
-        ),
-        child: SafeArea(
-          child: SingleChildScrollView(
-            padding: const EdgeInsets.all(32),
-            child: Column(
-              children: [
-                const SizedBox(height: 60),
-                const Text('🇳🇵', style: TextStyle(fontSize: 100)),
-                const SizedBox(height: 24),
-                Text(
-                  widget.isMerchant ? 'Merchant Login' : 'Customer Login',
-                  style: const TextStyle(fontSize: 36, fontWeight: FontWeight.bold, color: Color(0xFF6A1B9A)),
-                ),
-                const SizedBox(height: 12),
-                const Text(
-                  'Enter your details to receive OTP',
-                  style: TextStyle(fontSize: 18, color: Colors.black87),
-                  textAlign: TextAlign.center,
-                ),
-                const SizedBox(height: 50),
-                TextField(
-                  controller: _phoneController,
-                  keyboardType: TextInputType.phone,
-                  decoration: InputDecoration(
-                    prefixText: '+977 ',
-                    hintText: '9800000000',
-                    labelText: 'Phone Number *',
-                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                    filled: true,
-                    fillColor: Colors.white,
-                  ),
-                  maxLength: 10,
-                ),
-                const SizedBox(height: 20),
-                Row(
-                  children: [
-                    Checkbox(
-                      value: _useEmail,
-                      onChanged: (val) => setState(() => _useEmail = val!),
-                    ),
-                    const Text('Send OTP to email instead'),
-                  ],
-                ),
-                if (_useEmail) ...[
-                  const SizedBox(height: 10),
-                  TextField(
-                    controller: _emailController,
-                    keyboardType: TextInputType.emailAddress,
-                    decoration: InputDecoration(
-                      hintText: 'user@example.com',
-                      labelText: 'Email Address',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                      filled: true,
-                      fillColor: Colors.white,
-                    ),
-                  ),
-                ],
-                const SizedBox(height: 40),
-                SizedBox(
-                  width: double.infinity,
-                  height: 60,
-                  child: ElevatedButton(
-                    onPressed: _isLoading ? null : _sendOTP,
-                    style: ElevatedButton.styleFrom(
-                      backgroundColor: widget.isMerchant ? const Color(0xFF7B1FA2) : const Color(0xFFAB47BC),
-                      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-                    ),
-                    child: _isLoading
-                        ? const CircularProgressIndicator(color: Colors.white)
-                        : const Text('Send OTP', style: TextStyle(fontSize: 20, color: Colors.white)),
-                  ),
-                ),
-                const SizedBox(height: 20),
-                TextButton(
-                  onPressed: () => Navigator.pop(context),
-                  child: const Text('Back', style: TextStyle(color: Color(0xFF6A1B9A))),
-                ),
-              ],
-            ),
-          ),
+      backgroundColor: Colors.white,
+      appBar: AppBar(
+        backgroundColor: Colors.transparent,
+        elevation: 0,
+        leading: IconButton(
+          icon: const Icon(Icons.arrow_back),
+          onPressed: () => Navigator.pop(context),
         ),
       ),
-    );
-  }
-}
-
-class OTPScreen extends StatefulWidget {
-  final String phone;
-  final String? email;
-  final bool isMerchant;
-
-  const OTPScreen({super.key, required this.phone, this.email, required this.isMerchant});
-
-  @override
-  State<OTPScreen> createState() => _OTPScreenState();
-}
-
-class _OTPScreenState extends State<OTPScreen> {
-  final _otpController = TextEditingController();
-  bool _isLoading = false;
-
-  void _verifyOTP() async {
-    final otp = _otpController.text.trim();
-    if (otp.isEmpty || otp.length != 6) {
-      ScaffoldMessenger.of(context).showSnackBar(
-        const SnackBar(content: Text('Enter 6-digit OTP')),
-      );
-      return;
-    }
-
-    setState(() => _isLoading = true);
-
-    try {
-      final response = await apiService.verifyOtp(widget.phone, otp);
-      await apiService.saveToken(response.data['access_token']);
-
-      setState(() => _isLoading = false);
-
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text(widget.isMerchant ? 'Merchant logged in!' : 'Customer logged in!')),
-      );
-
-      Navigator.pushAndRemoveUntil(
-        context,
-        MaterialPageRoute(builder: (_) => const HomeDashboard()),
-        (route) => false,
-      );
-    } catch (e) {
-      setState(() => _isLoading = false);
-      ScaffoldMessenger.of(context).showSnackBar(
-        SnackBar(content: Text('Invalid OTP: $e')),
-      );
-    }
-  }
-
-  @override
-  Widget build(BuildContext context) {
-    final method = widget.email != null ? 'email (${widget.email})' : 'phone (+977 ${widget.phone})';
-    return Scaffold(
-      appBar: AppBar(title: const Text('Verify OTP')),
-      body: Padding(
-        padding: const EdgeInsets.all(32),
-        child: Column(
-          mainAxisAlignment: MainAxisAlignment.center,
-          children: [
-            Text('OTP sent to $method', style: const TextStyle(fontSize: 20)),
-            const SizedBox(height: 20),
-            const Text('TEST OTP: 123456', style: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.green)),
-            const SizedBox(height: 40),
-            TextField(
-              controller: _otpController,
-              keyboardType: TextInputType.number,
-              decoration: InputDecoration(
-                labelText: 'Enter OTP',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+      body: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(32),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              const SizedBox(height: 32),
+              Text(
+                widget.isMerchant ? 'Merchant Login' : 'Welcome Back',
+                style: AppTheme.display.copyWith(fontSize: 36),
               ),
-              maxLength: 6,
-            ),
-            const SizedBox(height: 40),
-            SizedBox(
-              width: double.infinity,
-              height: 60,
-              child: ElevatedButton(
-                onPressed: _isLoading ? null : _verifyOTP,
-                child: _isLoading
-                    ? const CircularProgressIndicator(color: Colors.white)
-                    : const Text('Verify & Login', style: TextStyle(fontSize: 20)),
+              const SizedBox(height: 8),
+              Text(
+                'Enter your phone number to continue',
+                style: AppTheme.body.copyWith(color: Colors.grey),
               ),
-            ),
-          ],
+              const SizedBox(height: 48),
+              
+              // Phone Input
+              TextField(
+                controller: _phoneController,
+                keyboardType: TextInputType.phone,
+                style: AppTheme.title,
+                decoration: InputDecoration(
+                  labelText: 'Phone Number',
+                  hintText: '98XXXXXXXX',
+                  prefixIcon: const Icon(Icons.phone, color: AppTheme.royalBlue),
+                  border: OutlineInputBorder(
+                    borderRadius: BorderRadius.circular(16),
+                  ),
+                ),
+              ),
+              
+              const SizedBox(height: 32),
+              
+              // Send OTP Button
+              SizedBox(
+                width: double.infinity,
+                height: 56,
+                child: ElevatedButton(
+                  onPressed: _loading ? null : _sendOTP,
+                  style: ElevatedButton.styleFrom(
+                    backgroundColor: AppTheme.crimsonRed,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(16),
+                    ),
+                  ),
+                  child: _loading
+                      ? const CircularProgressIndicator(color: Colors.white)
+                      : const Text(
+                          'Send OTP',
+                          style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+                        ),
+                ),
+              ),
+              
+              const Spacer(),
+              
+              // Footer
+              Center(
+                child: Text(
+                  widget.isMerchant
+                      ? 'Grow your business with Dukan Nepal'
+                      : 'Order from 1000+ restaurants',
+                  style: AppTheme.caption,
+                  textAlign: TextAlign.center,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

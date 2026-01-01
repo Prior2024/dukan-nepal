@@ -1,21 +1,25 @@
 import 'package:flutter/material.dart';
 import 'theme.dart';
-import 'screens/role_selection.dart';  // ← Correct import
+import 'screens/welcome_screen.dart';
+import 'screens/splash_screen.dart';
 
 void main() {
-  runApp(const DukanApp());
+  runApp(const DukanNepalApp());
 }
 
-class DukanApp extends StatelessWidget {
-  const DukanApp({super.key});
+class DukanNepalApp extends StatelessWidget {
+  const DukanNepalApp({super.key});
 
   @override
   Widget build(BuildContext context) {
     return MaterialApp(
       title: 'Dukan Nepal',
-      theme: nepalTheme,
-      home: const RoleSelectionScreen(),
       debugShowCheckedModeBanner: false,
+      theme: AppTheme.lightTheme,
+      initialRoute: '/',
+      routes: {
+        '/': (context) => const SplashScreen(),
+      },
     );
   }
 }

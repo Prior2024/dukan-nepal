@@ -8,9 +8,15 @@ class User(SQLModel, table=True):
     email: Optional[str] = Field(default=None, unique=True)
     name: str
     is_merchant: bool = False
+    
+    # Merchant specific professional fields
     address: Optional[str] = None
     latitude: Optional[float] = None
     longitude: Optional[float] = None
+    delivery_charge: float = 0.0
+    store_category: Optional[str] = "General"  # e.g. Food, Grocery, Pharmacy
+    rating: float = 5.0
+    
     created_at: datetime = Field(default_factory=datetime.utcnow)
     is_active: bool = True
     is_verified: bool = False

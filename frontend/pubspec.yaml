@@ -1,7 +1,7 @@
 name: dukan_nepal
-description: A new Flutter project.
+description: Nepal's premier food delivery platform
 publish_to: 'none'
-version: 1.0.0+1
+version: 2.0.0+1
 
 environment:
   sdk: '>=3.0.0 <4.0.0'
@@ -9,13 +9,38 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  
+  # Networking
   http: ^1.2.2
+  dio: ^5.5.0
+  
+  # State Management & Storage
   provider: ^6.1.2
   shared_preferences: ^2.3.2
-  dio: ^5.5.0
+  
+  # UI Components
+  google_fonts: ^6.1.0
+  cached_network_image: ^3.3.0
+  shimmer: ^3.0.0
+  animations: ^2.0.11
+  flutter_rating_bar: ^4.0.1
+  badges: ^3.1.2
+  
+  # Location & Maps
+  flutter_map: ^8.2.2
+  latlong2: ^0.9.1
+  geolocator: ^14.0.2
+  permission_handler: ^12.0.1
+  
+  # Utilities
   fluttertoast: ^8.2.8
+  email_validator: ^2.1.0
+  intl: ^0.19.0
 
 dev_dependencies:
   flutter_test:
     sdk: flutter
   flutter_lints: ^3.0.1
+
+flutter:
+  uses-material-design: true

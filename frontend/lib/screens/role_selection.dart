@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'login_screen.dart';
+import '../theme.dart';
 
 class RoleSelectionScreen extends StatelessWidget {
   const RoleSelectionScreen({super.key});
@@ -8,154 +9,87 @@ class RoleSelectionScreen extends StatelessWidget {
   Widget build(BuildContext context) {
     return Scaffold(
       body: Container(
-        decoration: const BoxDecoration(
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [
-              Color(0xFFE6E6FA), // Light lavender purple
-              Color(0xFFF5F5FF), // Very light purple-white
-            ],
-            stops: [0.0, 1.0],
-          ),
-        ),
+        decoration: BoxDecoration(gradient: AppTheme.nepalGradient),
         child: SafeArea(
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.symmetric(horizontal: 32),
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  // Logo - Nepal Flag Emoji
-                  const Text(
-                    '🇳🇵',
-                    style: TextStyle(fontSize: 120),
-                  ),
-                  const SizedBox(height: 32),
-                  // App Name
-                  const Text(
-                    'Dukan Nepal',
-                    style: TextStyle(
-                      fontSize: 42,
-                      fontWeight: FontWeight.bold,
-                      color: Color(0xFF6A1B9A), // Deep purple for title
-                    ),
-                  ),
-                  const SizedBox(height: 12),
-                  // Nepali Subtitle
-                  const Text(
-                    'नेपालको आफ्नै डेलिभरी एप',
-                    style: TextStyle(
-                      fontSize: 24,
-                      color: Color(0xFF7B1FA2),
-                      fontWeight: FontWeight.w500,
-                    ),
-                    textAlign: TextAlign.center,
-                  ),
-                  const SizedBox(height: 80), // Space before buttons
-                  // Customer Button
-                  _buildRoleCard(
-                    context,
-                    emoji: '🛍️',
-                    title: 'I am a Customer',
-                    subtitle: 'Order food, groceries & more from local shops',
-                    color: const Color(0xFFAB47BC),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LoginScreen(isMerchant: false),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 32),
-                  // Merchant Button
-                  _buildRoleCard(
-                    context,
-                    emoji: '🏪',
-                    title: 'I am a Merchant',
-                    subtitle: 'Grow your business — sell on Dukan Nepal',
-                    color: const Color(0xFF7B1FA2),
-                    onTap: () {
-                      Navigator.push(
-                        context,
-                        MaterialPageRoute(
-                          builder: (_) => const LoginScreen(isMerchant: true),
-                        ),
-                      );
-                    },
-                  ),
-                  const SizedBox(height: 60),
-                ],
+          child: Column(
+            children: [
+              const SizedBox(height: 60),
+              const Text('🇳🇵', style: TextStyle(fontSize: 100)),
+              const Text(
+                'Dukan Nepal',
+                style: TextStyle(fontSize: 42, fontWeight: FontWeight.w900, color: Colors.white, letterSpacing: 2),
               ),
-            ),
+              const Text(
+                'Quality at your doorstep',
+                style: TextStyle(fontSize: 18, color: Colors.white70),
+              ),
+              const Spacer(),
+              Container(
+                padding: const EdgeInsets.all(32),
+                decoration: const BoxDecoration(
+                  color: Colors.white,
+                  borderRadius: BorderRadius.vertical(top: Radius.circular(48)),
+                ),
+                child: Column(
+                  children: [
+                    const Text(
+                      "Who are you today?",
+                      style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, color: AppTheme.royalBlue),
+                    ),
+                    const SizedBox(height: 32),
+                    _buildModuleCard(
+                      context,
+                      title: "I want to Buy",
+                      subtitle: "Food, Groceries & Essentials",
+                      emoji: "🛒",
+                      color: AppTheme.crimsonRed,
+                      isMerchant: false,
+                    ),
+                    const SizedBox(height: 20),
+                    _buildModuleCard(
+                      context,
+                      title: "I want to Sell",
+                      subtitle: "Register & Manage your Shop",
+                      emoji: "🏪",
+                      color: AppTheme.royalBlue,
+                      isMerchant: true,
+                    ),
+                    const SizedBox(height: 40),
+                  ],
+                ),
+              ),
+            ],
           ),
         ),
       ),
     );
   }
 
-  Widget _buildRoleCard(
-    BuildContext context, {
-    required String emoji,
-    required String title,
-    required String subtitle,
-    required Color color,
-    required VoidCallback onTap,
-  }) {
-    return Card(
-      elevation: 12,
-      shadowColor: color.withOpacity(0.3),
-      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(28)),
-      child: InkWell(
-        borderRadius: BorderRadius.circular(28),
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 36, horizontal: 28),
-          decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(28),
-            gradient: LinearGradient(
-              colors: [color.withOpacity(0.1), Colors.white],
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
+  Widget _buildModuleCard(BuildContext context, {required String title, required String subtitle, required String emoji, required Color color, required bool isMerchant}) {
+    return GestureDetector(
+      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (_) => LoginScreen(isMerchant: isMerchant))),
+      child: Container(
+        padding: const EdgeInsets.all(24),
+        decoration: BoxDecoration(
+          color: color.withOpacity(0.05),
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: color.withOpacity(0.1), width: 2),
+        ),
+        child: Row(
+          children: [
+            Text(emoji, style: const TextStyle(fontSize: 48)),
+            const SizedBox(width: 20),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(title, style: TextStyle(fontSize: 20, fontWeight: FontWeight.w900, color: color)),
+                  Text(subtitle, style: const TextStyle(color: Colors.grey, fontSize: 14)),
+                ],
+              ),
             ),
-          ),
-          child: Row(
-            children: [
-              Text(emoji, style: const TextStyle(fontSize: 70)),
-              const SizedBox(width: 28),
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      title,
-                      style: TextStyle(
-                        fontSize: 26,
-                        fontWeight: FontWeight.bold,
-                        color: color,
-                      ),
-                    ),
-                    const SizedBox(height: 10),
-                    Text(
-                      subtitle,
-                      style: const TextStyle(fontSize: 17, color: Colors.black87),
-                    ),
-                  ],
-                ),
-              ),
-              // ✅ Clean right arrow using Unicode
-              Text(
-                '→',
-                style: TextStyle(
-                  fontSize: 36,
-                  color: color,
-                  fontWeight: FontWeight.bold,
-                ),
-              ),
-            ],
-          ),
+            const Icon(Icons.arrow_forward_ios_rounded, color: Colors.black12),
+          ],
         ),
       ),
     );
